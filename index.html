@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akhil Vinayak — Fullstack · AI · Cloud</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #050505;
+  --black2: #0d0d0d;
+  --black3: #141414;
+  --black4: #1a1a1a;
+  --white: #f0ede8;
+  --white2: #c8c4bc;
+  --white3: #7a776f;
+  --white4: #3a3835;
+  --accent: #e8e0d0;
+  --line: rgba(240,237,232,0.08);
+  --line2: rgba(240,237,232,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+#cursor {
+  width: 10px; height: 10px;
+  background: var(--white);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+}
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(240,237,232,0.4);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.18s ease, width 0.3s, height 0.3s, border-color 0.3s;
+}
+body:has(a:hover) #cursor, body:has(button:hover) #cursor { width: 16px; height: 16px; background: var(--accent); }
+body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { width: 56px; height: 56px; border-color: rgba(240,237,232,0.7); }
+
+/* Noise overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9990;
+  opacity: 0.35;
+}
+
+/* Nav */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 24px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(to bottom, rgba(5,5,5,0.95), transparent);
+}
+.nav-logo {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white2);
+}
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white3);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.nav-links a:hover { color: var(--white); }
+
+/* ===== HERO ===== */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg-text {
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(180px, 22vw, 320px);
+  color: rgba(240,237,232,0.025);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: -0.02em;
+}
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--white3);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.8s forwards 0.3s;
+}
+
+.hero-greeting {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-size: clamp(18px, 2.5vw, 26px);
+  color: var(--white3);
+  margin-bottom: 8px;
+  opacity: 0;
+  animation: fadeUp 0.8s forwards 0.5s;
+}
+
+h1.hero-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(80px, 12vw, 180px);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  color: var(--white);
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp 1s forwards 0.7s;
+}
+
+h1.hero-name span {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(240,237,232,0.3);
+}
+
+.hero-tagline {
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: 300;
+  color: var(--white2);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 0.8s forwards 1s;
+}
+
+.hero-cta-row {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  opacity: 0;
+  animation: fadeUp 0.8s forwards 1.2s;
+}
+
+.btn-primary {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--black);
+  background: var(--white);
+  padding: 14px 32px;
+  text-decoration: none;
+  border: none;
+  cursor: none;
+  transition: background 0.3s, transform 0.3s;
+  display: inline-block;
+}
+.btn-primary:hover { background: var(--accent); transform: translateY(-2px); }
+
+.btn-ghost {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white3);
+  background: none;
+  padding: 14px 32px;
+  text-decoration: none;
+  border: 1px solid var(--line2);
+  cursor: none;
+  transition: color 0.3s, border-color 0.3s;
+  display: inline-block;
+}
+.btn-ghost:hover { color: var(--white); border-color: rgba(240,237,232,0.4); }
+
+.hero-stats {
+  position: absolute;
+  right: 48px;
+  bottom: 48px;
+  display: flex;
+  gap: 48px;
+  opacity: 0;
+  animation: fadeUp 0.8s forwards 1.5s;
+}
+.hero-stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px;
+  line-height: 1;
+  color: var(--white);
+}
+.hero-stat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white3);
+  margin-top: 4px;
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 48px;
+  left: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white4);
+  opacity: 0;
+  animation: fadeUp 0.8s forwards 1.8s;
+}
+.scroll-line {
+  width: 40px; height: 1px;
+  background: var(--white4);
+  position: relative;
+  overflow: hidden;
+}
+.scroll-line::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: var(--white2);
+  animation: scrollLine 2s ease-in-out infinite 2s;
+}
+@keyframes scrollLine { 0%{left:-100%} 100%{left:100%} }
+
+/* ===== SECTION BASE ===== */
+section {
+  padding: 120px 48px;
+  position: relative;
+}
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--white3);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.section-label::before {
+  content: '';
+  width: 32px; height: 1px;
+  background: var(--white4);
+}
+
+h2.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(48px, 7vw, 96px);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--white);
+  margin-bottom: 64px;
+}
+
+/* Reveal on scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== ABOUT ===== */
+#about {
+  background: var(--black2);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.about-text {
+  font-size: clamp(16px, 1.8vw, 20px);
+  line-height: 1.8;
+  color: var(--white2);
+  font-weight: 300;
+}
+
+.about-text em {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  color: var(--white);
+  font-size: 1.15em;
+}
+
+.about-right { padding-top: 64px; }
+
+.cert-list {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.cert-list li {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--white2);
+}
+.cert-list li::before {
+  content: '◆';
+  font-size: 8px;
+  color: var(--white3);
+  flex-shrink: 0;
+}
+
+/* ===== SKILLS CAROUSEL ===== */
+#skills { background: var(--black); overflow: hidden; }
+
+.skills-track-wrap {
+  overflow: hidden;
+  margin: 0 -48px;
+  margin-bottom: 24px;
+}
+
+.skills-track {
+  display: flex;
+  gap: 0;
+  width: max-content;
+}
+
+.skills-track.reverse { animation: marqueeReverse 25s linear infinite; }
+.skills-track:not(.reverse) { animation: marquee 20s linear infinite; }
+
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+@keyframes marqueeReverse { from{transform:translateX(-50%)} to{transform:translateX(0)} }
+
+.skill-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white3);
+  padding: 12px 28px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  transition: color 0.3s, border-color 0.3s, background 0.3s;
+  margin-right: -1px;
+}
+.skill-pill:hover {
+  color: var(--black);
+  background: var(--white);
+  border-color: var(--white);
+  z-index: 1;
+}
+
+/* ===== EXPERIENCE CAROUSEL ===== */
+#experience { background: var(--black3); }
+
+.exp-carousel {
+  position: relative;
+}
+
+.exp-track {
+  display: flex;
+  gap: 24px;
+  transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+.exp-card {
+  min-width: calc(50% - 12px);
+  background: var(--black4);
+  border: 1px solid var(--line);
+  padding: 40px;
+  flex-shrink: 0;
+  transition: border-color 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.exp-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 0;
+  background: var(--white);
+  transition: height 0.4s ease;
+}
+.exp-card:hover::before { height: 100%; }
+.exp-card:hover { border-color: var(--line2); }
+
+.exp-company {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white3);
+  margin-bottom: 8px;
+}
+
+.exp-role {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+
+.exp-period {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--white4);
+  margin-bottom: 24px;
+  letter-spacing: 0.1em;
+}
+
+.exp-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exp-points li {
+  font-size: 13px;
+  color: var(--white3);
+  line-height: 1.6;
+  padding-left: 16px;
+  position: relative;
+}
+.exp-points li::before {
+  content: '–';
+  position: absolute;
+  left: 0;
+  color: var(--white4);
+}
+
+.exp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 20px;
+}
+.exp-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--white4);
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+}
+
+.carousel-controls {
+  display: flex;
+  gap: 12px;
+  margin-top: 40px;
+  align-items: center;
+}
+
+.carousel-btn {
+  width: 48px; height: 48px;
+  border: 1px solid var(--line2);
+  background: none;
+  color: var(--white);
+  font-size: 18px;
+  cursor: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s, border-color 0.3s;
+}
+.carousel-btn:hover { background: var(--white); color: var(--black); border-color: var(--white); }
+
+.carousel-dots {
+  display: flex;
+  gap: 8px;
+  margin-left: 8px;
+}
+.carousel-dot {
+  width: 24px; height: 2px;
+  background: var(--line2);
+  transition: background 0.3s, width 0.3s;
+  cursor: pointer;
+}
+.carousel-dot.active { background: var(--white); width: 48px; }
+
+/* ===== PROJECTS CAROUSEL ===== */
+#projects { background: var(--black2); }
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.project-card {
+  background: var(--black2);
+  padding: 36px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s;
+}
+
+.project-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--white);
+  transform: translateY(100%);
+  transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+  z-index: 0;
+}
+
+.project-card:hover::after { transform: translateY(0); }
+
+.project-card > * { position: relative; z-index: 1; }
+
+.project-card:hover .project-num,
+.project-card:hover .project-name,
+.project-card:hover .project-desc,
+.project-card:hover .project-tech { color: var(--black) !important; }
+.project-card:hover .project-tech { border-color: rgba(5,5,5,0.15) !important; }
+.project-card:hover .project-arrow { color: var(--black); border-color: rgba(5,5,5,0.2); }
+
+.project-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--white4);
+  margin-bottom: 32px;
+  letter-spacing: 0.1em;
+  transition: color 0.4s;
+}
+
+.project-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 12px;
+  letter-spacing: 0.02em;
+  transition: color 0.4s;
+}
+
+.project-desc {
+  font-size: 13px;
+  color: var(--white3);
+  line-height: 1.6;
+  margin-bottom: 20px;
+  transition: color 0.4s;
+}
+
+.project-tech {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--white4);
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+  display: inline-block;
+  transition: color 0.4s, border-color 0.4s;
+}
+
+.project-arrow {
+  position: absolute;
+  top: 36px; right: 36px;
+  width: 36px; height: 36px;
+  border: 1px solid var(--line2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--white3);
+  transition: all 0.3s;
+  z-index: 1;
+}
+
+/* ===== CONTACT ===== */
+#contact {
+  background: var(--black);
+  text-align: center;
+  padding: 160px 48px;
+}
+
+.contact-pre {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--white3);
+  margin-bottom: 16px;
+}
+
+h2.contact-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(64px, 10vw, 140px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  margin-bottom: 48px;
+}
+
+h2.contact-title span {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(240,237,232,0.25);
+}
+
+.contact-links {
+  display: flex;
+  gap: 32px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.contact-link {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white3);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: color 0.3s;
+}
+.contact-link:hover { color: var(--white); }
+.contact-link::before {
+  content: '';
+  width: 20px; height: 1px;
+  background: currentColor;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  padding: 24px 48px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white4);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  nav { padding: 20px 24px; }
+  .nav-links { display: none; }
+  #hero, section { padding-left: 24px; padding-right: 24px; }
+  #about { grid-template-columns: 1fr; gap: 40px; }
+  .hero-stats { right: 24px; gap: 24px; }
+  .exp-card { min-width: calc(100% - 0px); }
+  .projects-grid { grid-template-columns: 1fr; }
+  h2.contact-title { font-size: clamp(48px, 14vw, 100px); }
+  footer { flex-direction: column; gap: 8px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">AV · Portfolio</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="hero-bg-text">AKHIL</div>
+
+  <div class="hero-eyebrow">Fullstack · AI · Cloud · 10+ Years</div>
+  <div class="hero-greeting">— meet the engineer behind the systems</div>
+
+  <h1 class="hero-name">AKHIL<br><span>VINAYAK</span></h1>
+
+  <p class="hero-tagline">
+    I build things that scale — from React microfrontends to Kafka-driven data pipelines,
+    cloud-native ETL to LLM-powered AI. Systems that hold under pressure.
+    Platforms that engineers actually want to use.
+  </p>
+
+  <div class="hero-cta-row">
+    <a href="#experience" class="btn-primary">View Work</a>
+    <a href="#contact" class="btn-ghost">Get in Touch</a>
+  </div>
+
+  <div class="hero-stats">
+    <div>
+      <div class="hero-stat-num">10+</div>
+      <div class="hero-stat-label">Years Experience</div>
+    </div>
+    <div>
+      <div class="hero-stat-num">4</div>
+      <div class="hero-stat-label">Companies</div>
+    </div>
+    <div>
+      <div class="hero-stat-num">3</div>
+      <div class="hero-stat-label">Certifications</div>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <div>
+    <div class="section-label reveal">About</div>
+    <h2 class="section-title reveal">THE<br>ENGINEER</h2>
+    <p class="about-text reveal">
+      Full-stack platform engineer who's spent a decade building systems that
+      <em>don't just work — they endure.</em> From crafting React microfrontends
+      with Module Federation, to architecting Kafka-based event pipelines,
+      to deploying ML models on Kubernetes — the thread is always the same:
+      <em>real scale, real impact.</em>
+      <br><br>
+      Google Cloud Certified Architect. AI & MLOps graduate from IISc Bangalore.
+      Currently pushing the boundaries of data ingestion platforms at Lowe's India.
+    </p>
+  </div>
+  <div class="about-right reveal">
+    <div class="section-label">Certifications</div>
+    <ul class="cert-list">
+      <li>Google Certified Cloud Architect</li>
+      <li>Microsoft Certified Azure Cloud Developer</li>
+      <li>PG Diploma in AI & MLOps — IISc Bangalore</li>
+    </ul>
+    <br>
+    <div class="section-label" style="margin-top:32px">Contact</div>
+    <ul class="cert-list">
+      <li>msakhilvinayak@gmail.com</li>
+      <li>+91-9605144576</li>
+      <li>github.com/amsac</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SKILLS ===== -->
+<section id="skills">
+  <div class="section-label reveal">Tech Stack</div>
+  <h2 class="section-title reveal">WHAT I<br>WIELD</h2>
+
+  <div class="skills-track-wrap reveal">
+    <div class="skills-track">
+      <div class="skill-pill">React</div><div class="skill-pill">Redux</div><div class="skill-pill">Next.js</div><div class="skill-pill">Module Federation</div><div class="skill-pill">TypeScript</div><div class="skill-pill">D3.js</div><div class="skill-pill">ECharts</div><div class="skill-pill">AngularJS</div><div class="skill-pill">Material UI</div><div class="skill-pill">GraphQL</div>
+      <div class="skill-pill">React</div><div class="skill-pill">Redux</div><div class="skill-pill">Next.js</div><div class="skill-pill">Module Federation</div><div class="skill-pill">TypeScript</div><div class="skill-pill">D3.js</div><div class="skill-pill">ECharts</div><div class="skill-pill">AngularJS</div><div class="skill-pill">Material UI</div><div class="skill-pill">GraphQL</div>
+    </div>
+  </div>
+
+  <div class="skills-track-wrap reveal">
+    <div class="skills-track reverse">
+      <div class="skill-pill">Spring Boot</div><div class="skill-pill">Node.js</div><div class="skill-pill">Python</div><div class="skill-pill">FastAPI</div><div class="skill-pill">Kafka</div><div class="skill-pill">PostgreSQL</div><div class="skill-pill">REST APIs</div><div class="skill-pill">Solidity</div><div class="skill-pill">Java</div><div class="skill-pill">Microservices</div>
+      <div class="skill-pill">Spring Boot</div><div class="skill-pill">Node.js</div><div class="skill-pill">Python</div><div class="skill-pill">FastAPI</div><div class="skill-pill">Kafka</div><div class="skill-pill">PostgreSQL</div><div class="skill-pill">REST APIs</div><div class="skill-pill">Solidity</div><div class="skill-pill">Java</div><div class="skill-pill">Microservices</div>
+    </div>
+  </div>
+
+  <div class="skills-track-wrap reveal">
+    <div class="skills-track">
+      <div class="skill-pill">Docker</div><div class="skill-pill">Kubernetes</div><div class="skill-pill">Google Cloud</div><div class="skill-pill">Azure</div><div class="skill-pill">Airflow</div><div class="skill-pill">BigQuery</div><div class="skill-pill">Dataproc</div><div class="skill-pill">Spark</div><div class="skill-pill">MLOps</div><div class="skill-pill">LangChain</div><div class="skill-pill">CI/CD</div>
+      <div class="skill-pill">Docker</div><div class="skill-pill">Kubernetes</div><div class="skill-pill">Google Cloud</div><div class="skill-pill">Azure</div><div class="skill-pill">Airflow</div><div class="skill-pill">BigQuery</div><div class="skill-pill">Dataproc</div><div class="skill-pill">Spark</div><div class="skill-pill">MLOps</div><div class="skill-pill">LangChain</div><div class="skill-pill">CI/CD</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== EXPERIENCE ===== -->
+<section id="experience">
+  <div class="section-label reveal">Career</div>
+  <h2 class="section-title reveal">WHERE I'VE<br>BUILT</h2>
+
+  <div class="exp-carousel reveal">
+    <div style="overflow:hidden">
+      <div class="exp-track" id="expTrack">
+
+        <!-- Card 1 -->
+        <div class="exp-card">
+          <div class="exp-company">Lowe's India</div>
+          <div class="exp-role">Connexio Data Ingestion Platform</div>
+          <div class="exp-period">November 2024 — Present</div>
+          <ul class="exp-points">
+            <li>Built a self-serving ETL platform using React microfrontends with Module Federation, enabling zero-engineering data onboarding.</li>
+            <li>Designed Spring Boot microservices with Kafka event-driven workflows and PostgreSQL for scalable ETL orchestration.</li>
+            <li>Programmatically generated Apache Airflow DAGs to orchestrate pipelines across Hadoop and GCP — BigQuery, Dataproc, Cloud Composer.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag">React</span><span class="exp-tag">Module Federation</span><span class="exp-tag">Kafka</span><span class="exp-tag">Airflow</span><span class="exp-tag">GCP</span>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="exp-card">
+          <div class="exp-company">Lowe's India</div>
+          <div class="exp-role">Vizdom Data Visualisation</div>
+          <div class="exp-period">June 2021 — October 2024</div>
+          <ul class="exp-points">
+            <li>Extended Apache Superset with custom visualisations using ECharts, D3, and MUI for enterprise analytics.</li>
+            <li>Optimised dashboard performance via lazy loading, query improvements, and API enhancements at scale.</li>
+            <li>Enhanced backend (Python) with Vault integration for secrets management; deployed on Kubernetes.</li>
+            <li>Designed custom Looker visualisations using LookML for enterprise tenant integration.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag">Apache Superset</span><span class="exp-tag">D3</span><span class="exp-tag">Python</span><span class="exp-tag">Kubernetes</span><span class="exp-tag">Looker</span>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="exp-card">
+          <div class="exp-company">Ernst & Young GDS India</div>
+          <div class="exp-role">EY Blockchain Platform</div>
+          <div class="exp-period">January 2019 — June 2021</div>
+          <ul class="exp-points">
+            <li>Built the EY Blockchain Analyzer UI — high-volume transaction auditing platform using React, Next.js, D3, and GraphQL.</li>
+            <li>Containerised blockchain services with Docker; implemented CI/CD pipelines with Kubernetes.</li>
+            <li>Delivered Tesseract-Block2 — an Ethereum app for the Australian market using Solidity smart contracts, AngularJS, and Node.js.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag">React</span><span class="exp-tag">Ethereum</span><span class="exp-tag">Solidity</span><span class="exp-tag">GraphQL</span><span class="exp-tag">Kubernetes</span>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="exp-card">
+          <div class="exp-company">Infosys Ltd</div>
+          <div class="exp-role">Allstate Insurance Platform</div>
+          <div class="exp-period">September 2015 — January 2019</div>
+          <ul class="exp-points">
+            <li>Modernised the Relationship Platform by refactoring legacy UI into component-based React/Redux architecture.</li>
+            <li>Delivered state-specific releases under SAFe framework across cross-functional teams.</li>
+            <li>Enhanced Quote & Bind experience for independent agents — earthquake coverage, replacement cost, payments.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag">React</span><span class="exp-tag">Redux</span><span class="exp-tag">Angular</span><span class="exp-tag">Java</span><span class="exp-tag">SAFe</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="carousel-controls">
+      <button class="carousel-btn" id="expPrev">←</button>
+      <button class="carousel-btn" id="expNext">→</button>
+      <div class="carousel-dots" id="expDots">
+        <div class="carousel-dot active"></div>
+        <div class="carousel-dot"></div>
+        <div class="carousel-dot"></div>
+        <div class="carousel-dot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROJECTS ===== -->
+<section id="projects">
+  <div class="section-label reveal">Side Work</div>
+  <h2 class="section-title reveal">THINGS I<br>BUILT FOR FUN</h2>
+
+  <div class="projects-grid reveal">
+
+    <div class="project-card">
+      <div class="project-arrow">↗</div>
+      <div class="project-num">01</div>
+      <div class="project-name">React Browser Code Editor</div>
+      <div class="project-desc">A fully in-browser code editor requiring zero installations — runs anywhere, on any device.</div>
+      <span class="project-tech">React · Redux</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-arrow">↗</div>
+      <div class="project-num">02</div>
+      <div class="project-name">Decentralised Voting App</div>
+      <div class="project-desc">Futuristic voting prototype with Solidity smart contracts wired to a Node.js backend on Ethereum.</div>
+      <span class="project-tech">Solidity · Node.js · Ethereum</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-arrow">↗</div>
+      <div class="project-num">03</div>
+      <div class="project-name">AI Fraud Detection System</div>
+      <div class="project-desc">ML-powered banking fraud detection on AWS — Optuna for optimisation, FastAPI for serving.</div>
+      <span class="project-tech">Python · FastAPI · AWS</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-arrow">↗</div>
+      <div class="project-num">04</div>
+      <div class="project-name">Bike Rental Prediction API</div>
+      <div class="project-desc">FastAPI service serving a demand prediction model as a packaged Python wheel — local or containerised.</div>
+      <span class="project-tech">Python · FastAPI · Docker</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-arrow">↗</div>
+      <div class="project-num">05</div>
+      <div class="project-name">Next.js SSR Showcase</div>
+      <div class="project-desc">Fully responsive, mobile-first layout built to deeply understand server-side rendering patterns.</div>
+      <span class="project-tech">Next.js · Redux</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-arrow">↗</div>
+      <div class="project-num">06</div>
+      <div class="project-name">ML & LLM Colab Notebooks</div>
+      <div class="project-desc">Collection of notebooks covering object detection, audio interpretation, LangChain, ClearML, XGBoost.</div>
+      <span class="project-tech">Python · LangChain · XGBoost</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact">
+  <div class="contact-pre reveal">— let's build something</div>
+  <h2 class="contact-title reveal">SAY<br><span>HELLO</span></h2>
+  <div class="contact-links reveal">
+    <a href="mailto:msakhilvinayak@gmail.com" class="contact-link">msakhilvinayak@gmail.com</a>
+    <a href="https://github.com/amsac" class="contact-link" target="_blank">github.com/amsac</a>
+    <a href="tel:+919605144576" class="contact-link">+91 96051 44576</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-text">© 2025 Akhil Vinayak</div>
+  <div class="footer-text">Fullstack · AI · Cloud</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animateCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// Scroll reveal
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// Experience carousel
+let expIdx = 0;
+const expTrack = document.getElementById('expTrack');
+const expDots = document.querySelectorAll('#expDots .carousel-dot');
+const totalExp = 4;
+
+function goToExp(idx) {
+  expIdx = (idx + totalExp) % totalExp;
+  const cardW = expTrack.children[0].offsetWidth + 24;
+  expTrack.style.transform = `translateX(-${expIdx * cardW}px)`;
+  expDots.forEach((d, i) => d.classList.toggle('active', i === expIdx));
+}
+
+document.getElementById('expNext').addEventListener('click', () => goToExp(expIdx + 1));
+document.getElementById('expPrev').addEventListener('click', () => goToExp(expIdx - 1));
+expDots.forEach((d, i) => d.addEventListener('click', () => goToExp(i)));
+
+// Auto-advance
+setInterval(() => goToExp(expIdx + 1), 5000);
+
+// Recalc on resize
+window.addEventListener('resize', () => goToExp(expIdx));
+
+// Parallax on hero bg text
+const heroBg = document.querySelector('.hero-bg-text');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if(heroBg) heroBg.style.transform = `translateY(calc(-50% + ${y * 0.15}px))`;
+});
+</script>
+</body>
+</html>
